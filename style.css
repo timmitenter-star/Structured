@@ -30,6 +30,11 @@
   padding: 0;
 }
 
+html,
+body {
+  overscroll-behavior: none;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
   background: var(--bg);
@@ -38,6 +43,7 @@ body {
   height: 100dvh;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -53,11 +59,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px;
+  padding: calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 12px calc(20px + env(safe-area-inset-left));
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
 }
 
 .topbar-left,
@@ -103,6 +112,9 @@ button {
   border: none;
   color: inherit;
   background: transparent;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .btn-primary {
@@ -241,6 +253,9 @@ button {
 .timeline-container {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   padding: 16px 20px 40px;
   position: relative;
 }
@@ -420,6 +435,17 @@ button {
   display: none;
 }
 
+.inbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inbox-close-btn {
+  display: none;
+}
+
 .inbox-header h2 {
   font-size: 1rem;
   font-weight: 700;
@@ -477,11 +503,14 @@ button {
   inset: 0;
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   z-index: 50;
-  padding: 16px;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 
 .modal-backdrop[hidden] {
@@ -566,10 +595,10 @@ textarea {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   color: var(--text);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 16px;
 }
 
 .form-grid {
@@ -663,13 +692,37 @@ textarea {
   margin-left: auto;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
+  .topbar {
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  }
+
+  .current-date {
+    min-width: 135px;
+    font-size: 0.95rem;
+  }
+
+  .week-strip {
+    padding: 8px 12px;
+  }
+
+  .timeline-container {
+    padding: 12px 12px 48px;
+  }
+
   .inbox-sidebar {
     position: fixed;
     right: 0;
-    top: 60px;
+    top: 0;
     bottom: 0;
-    z-index: 30;
+    width: min(340px, 88vw);
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 40;
     box-shadow: var(--shadow);
+  }
+
+  .inbox-close-btn {
+    display: inline-flex;
   }
 }

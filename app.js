@@ -244,22 +244,50 @@
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
+  function layoutDayTasks(dayTasks) {
+    const sorted = [...dayTasks].sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+    const placed = [];
+
+    sorted.forEach(task => {
+      const start = timeToMinutes(task.time);
+      const end = start + Math.max(task.duration, 20);
+      const overlapping = placed.filter(p => start < p.end && end > p.start);
+      const usedCols = new Set(overlapping.map(p => p.col));
+      let col = 0;
+      while (usedCols.has(col)) col++;
+      placed.push({ task, start, end, col });
+    });
+
+    placed.forEach(item => {
+      const group = placed.filter(p => item.start < p.end && item.end > p.start);
+      item.totalCols = Math.max(...group.map(g => g.col)) + 1;
+    });
+
+    return placed;
+  }
+
   function renderTasks() {
     tasksLayer.innerHTML = '';
     const dayTasks = tasks.filter(t => t.date === selectedDate && t.time);
+    const laidOut = layoutDayTasks(dayTasks);
 
-    dayTasks.forEach(task => {
+    laidOut.forEach(({ task, col, totalCols }) => {
       const startMin = timeToMinutes(task.time);
       const offsetMin = startMin - START_HOUR * 60;
       if (offsetMin < 0) return;
 
       const top = (offsetMin / 60) * HOUR_HEIGHT;
       const height = Math.max((task.duration / 60) * HOUR_HEIGHT - 4, 34);
+      const widthPct = 100 / totalCols;
+      const leftPct = col * widthPct;
 
       const card = document.createElement('div');
       card.className = `task-card${task.done ? ' done' : ''}`;
       card.style.top = `${top}px`;
       card.style.height = `${height}px`;
+      card.style.left = `calc(${leftPct}% + 2px)`;
+      card.style.width = `calc(${widthPct}% - 4px)`;
+      card.style.right = 'auto';
       card.style.background = task.color || COLORS[0];
 
       const icon = document.createElement('span');
@@ -485,6 +513,9 @@
   document.getElementById('inboxToggleBtn').addEventListener('click', () => {
     inboxSidebar.classList.toggle('hidden');
   });
+  document.getElementById('closeInboxBtn').addEventListener('click', () => {
+    inboxSidebar.classList.add('hidden');
+  });
 
   document.getElementById('newTaskBtn').addEventListener('click', () => {
     openModal({ date: selectedDate, time: '10:00' });
@@ -513,17 +544,29 @@
     syncDurationChips(Number(taskDurationInput.value));
   });
 
-  document.getElementById('addSubtaskBtn').addEventListener('click', () => {
+  function addSubtaskFromInput() {
     const text = newSubtaskInput.value.trim();
     if (!text) return;
     editingSubtasks.push({ text, done: false });
     newSubtaskInput.value = '';
     renderSubtasksEdit();
+  }
+
+  document.getElementById('addSubtaskBtn').addEventListener('click', addSubtaskFromInput);
+  newSubtaskInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addSubtaskFromInput();
+    }
   });
 
   deleteTaskBtn.addEventListener('click', () => {
     const id = taskIdInput.value;
     tasks = tasks.filter(t => t.id !== id);
+    if (payload.time) {
+      selectedDate = payload.date;
+    }
+
     saveTasks();
     closeModal();
     renderAll();
@@ -555,6 +598,10 @@
       tasks.push(payload);
     }
 
+    if (payload.time) {
+      selectedDate = payload.date;
+    }
+
     saveTasks();
     closeModal();
     renderAll();
@@ -569,9 +616,15 @@
   }
 
   // Init
+  if (window.innerWidth <= 900) {
+    inboxSidebar.classList.add('hidden');
+  }
   initTheme();
   renderHours();
   renderPickerControls();
   renderAll();
+  const container = document.querySelector('.timeline-container');
+  const nowHour = Math.max(START_HOUR, Math.min(END_HOUR - 2, new Date().getHours() - 1));
+  container.scrollTop = (nowHour - START_HOUR) * HOUR_HEIGHT;
   setInterval(updateNowLine, 30000);
 })();
