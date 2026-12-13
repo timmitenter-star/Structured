@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DayFlow" />
+  <title>DayFlow — Visueller Tagesplaner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-name">DayFlow</span>
+        </div>
+        <button id="todayBtn" class="btn-pill">Heute</button>
+        <div class="date-nav">
+          <button id="prevDayBtn" class="icon-btn" title="Vorheriger Tag" aria-label="Vorheriger Tag">‹</button>
+          <h1 id="currentDateLabel" class="current-date"></h1>
+          <button id="nextDayBtn" class="icon-btn" title="Nächster Tag" aria-label="Nächster Tag">›</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="inboxToggleBtn" class="btn-pill" title="Inbox ein-/ausblenden">
+          📥 Inbox <span id="inboxCount" class="badge">0</span>
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" title="Design wechseln" aria-label="Design wechseln">🌙</button>
+        <button id="newTaskBtn" class="btn-primary">+ Neue Aufgabe</button>
+      </div>
+    </header>
+
+    <!-- Week Strip -->
+    <nav id="weekStrip" class="week-strip" aria-label="Wochenansicht"></nav>
+
+    <!-- Main Content -->
+    <main class="main-layout">
+      <!-- Timeline -->
+      <section class="timeline-container" aria-label="Tageszeitachse">
+        <div id="timeline" class="timeline">
+          <div id="nowLine" class="now-line" hidden>
+            <span class="now-dot"></span>
+            <span id="nowLabel" class="now-label"></span>
+          </div>
+          <div id="hoursLayer" class="hours-layer"></div>
+          <div id="tasksLayer" class="tasks-layer"></div>
+        </div>
+      </section>
+
+      <!-- Inbox Sidebar -->
+      <aside id="inboxSidebar" class="inbox-sidebar">
+        <div class="inbox-header">
+          <h2>Inbox</h2>
+          <span class="inbox-subtitle">Ungeplante Aufgaben</span>
+        </div>
+        <div id="inboxList" class="inbox-list"></div>
+        <button id="addInboxBtn" class="btn-dashed">+ In Inbox speichern</button>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Task Modal -->
+  <div id="taskModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Neue Aufgabe</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Schließen">✕</button>
+      </div>
+
+      <form id="taskForm" class="modal-body">
+        <input type="hidden" id="taskId" />
+
+        <div class="form-row title-row">
+          <button type="button" id="emojiPickerBtn" class="emoji-trigger" title="Icon wählen">✨</button>
+          <input type="text" id="taskTitle" placeholder="Was steht an?" required maxlength="80" />
+        </div>
+
+        <div id="emojiGrid" class="emoji-grid" hidden></div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Datum</span>
+            <input type="date" id="taskDate" />
+          </label>
+          <label class="field">
+            <span>Startzeit (leer = Inbox)</span>
+            <input type="time" id="taskTime" />
+          </label>
+        </div>
+
+        <div class="field">
+          <span>Dauer</span>
+          <div class="duration-presets" id="durationPresets">
+            <button type="button" class="chip" data-min="15">15m</button>
+            <button type="button" class="chip" data-min="30">30m</button>
+            <button type="button" class="chip" data-min="45">45m</button>
+            <button type="button" class="chip active" data-min="60">1h</button>
+            <button type="button" class="chip" data-min="90">1,5h</button>
+            <button type="button" class="chip" data-min="120">2h</button>
+          </div>
+          <input type="number" id="taskDuration" min="5" max="720" step="5" value="60" />
+        </div>
+
+        <div class="field">
+          <span>Farbe</span>
+          <div id="colorPicker" class="color-picker"></div>
+        </div>
+
+        <div class="field">
+          <span>Unteraufgaben</span>
+          <div id="subtasksList" class="subtasks-edit-list"></div>
+          <div class="subtask-add-row">
+            <input type="text" id="newSubtaskInput" placeholder="Unteraufgabe hinzufügen..." />
+            <button type="button" id="addSubtaskBtn" class="btn-pill">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Notizen</span>
+          <textarea id="taskNotes" rows="2" placeholder="Optionale Notizen..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="deleteTaskBtn" class="btn-danger" hidden>Löschen</button>
+          <div class="modal-actions">
+            <button type="button" id="cancelModalBtn" class="btn-pill">Abbrechen</button>
+            <button type="submit" class="btn-primary">Speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
